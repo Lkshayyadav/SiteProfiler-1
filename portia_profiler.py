@@ -10,19 +10,9 @@ class PortiaProfiler:
     def __init__(self):
         """Initialize Portia SDK with available configuration"""
         try:
-            # Check which provider to use
-            if os.getenv("GOOGLE_API_KEY"):
-                # Configure for Google Gemini with correct model name
-                config = default_config(
-                    llm_provider="google",
-                    default_model="gemini-1.5-flash"
-                )
-            else:
-                # Use default configuration which auto-detects API keys
-                config = default_config()
-            
-            # Initialize Portia with the configuration
-            self.portia = Portia(config=config)
+            # Use default configuration - it will auto-detect the Google API key
+            # and select the appropriate Gemini model automatically
+            self.portia = Portia()
             
         except Exception as e:
             raise Exception(f"Failed to initialize Portia SDK: {str(e)}")
