@@ -1,6 +1,6 @@
 import os
 from typing import Dict, List, Any
-from portia import Portia, default_config
+from portia import Portia, default_config, Config, LLMProvider
 import json
 import traceback
 
@@ -10,8 +10,16 @@ class PortiaProfiler:
     def __init__(self):
         """Initialize Portia SDK with available configuration"""
         try:
-            # Use default configuration which auto-detects API keys
-            config = default_config()
+            # Check which provider to use
+            if os.getenv("GOOGLE_API_KEY"):
+                # Configure for Google Gemini with correct model name
+                config = default_config(
+                    llm_provider="google",
+                    default_model="gemini-1.5-flash"
+                )
+            else:
+                # Use default configuration which auto-detects API keys
+                config = default_config()
             
             # Initialize Portia with the configuration
             self.portia = Portia(config=config)
