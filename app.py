@@ -62,37 +62,142 @@ def main():
             report_container = st.container()
             
             with progress_container:
-                progress_bar = st.progress(0)
-                status_text = st.empty()
+                # Enhanced progress tracking
+                st.markdown("### 🔄 Analysis Progress")
+                
+                # Main progress bar
+                main_progress = st.progress(0)
+                
+                # Status display
+                col1, col2 = st.columns([3, 1])
+                with col1:
+                    current_task = st.empty()
+                with col2:
+                    progress_text = st.empty()
+                
+                # Detailed steps
+                step_details = st.empty()
+                
+                # Time tracking
+                import time
+                start_time = time.time()
                 
                 try:
-                    # Generate full report using the simplified interface
-                    status_text.text("🗺️ Mapping website structure...")
-                    progress_bar.progress(20)
+                    # Step 1: Initialize and validate
+                    current_task.text("🔍 Initializing website analysis...")
+                    progress_text.text("0% Complete")
+                    main_progress.progress(5)
                     
-                    status_text.text("📄 Extracting content from pages...")
-                    progress_bar.progress(50)
+                    with step_details.container():
+                        st.write("**Current Step:** Setting up web scraping tools")
+                        st.write("**What's happening:** Preparing to visit the website")
+                        st.write("**Steps remaining:** 6 steps left")
                     
-                    status_text.text("📝 Generating summaries...")
-                    progress_bar.progress(80)
+                    time.sleep(0.5)
                     
-                    # Use the simplified generate_full_report method
-                    full_report = profiler.generate_full_report(url_input.strip())
+                    # Step 2: Map website structure
+                    current_task.text("🗺️ Mapping website structure and navigation...")
+                    progress_text.text("15% Complete")
+                    main_progress.progress(15)
                     
-                    if not full_report["success"]:
-                        st.error(f"❌ Analysis failed: {full_report['error']}")
-                        if 'traceback' in full_report:
-                            with st.expander("Error Details"):
-                                st.code(full_report['traceback'])
+                    with step_details.container():
+                        st.write("**Current Step:** Discovering important pages")
+                        st.write("**What's happening:** Analyzing navigation menus and site structure")
+                        st.write("**Steps remaining:** 5 steps left")
+                    
+                    # Call the mapping function
+                    mapping_result = profiler.map_website(url_input.strip())
+                    
+                    if not mapping_result["success"]:
+                        st.error(f"❌ Website mapping failed: {mapping_result['error']}")
                         return
                     
-                    # Complete
-                    status_text.text("✅ Analysis complete!")
-                    progress_bar.progress(100)
+                    # Step 3: Analyze discovered pages
+                    current_task.text("📋 Analyzing discovered pages...")
+                    progress_text.text("35% Complete")
+                    main_progress.progress(35)
                     
-                    # Clear progress after a moment
-                    import time
-                    time.sleep(1)
+                    pages_found = len(mapping_result.get('pages', []))
+                    
+                    with step_details.container():
+                        st.write(f"**Current Step:** Found {pages_found} important pages to analyze")
+                        st.write("**What's happening:** Identifying key documentation sections")
+                        st.write("**Steps remaining:** 4 steps left")
+                    
+                    time.sleep(0.5)
+                    
+                    # Step 4: Extract content
+                    current_task.text("📄 Extracting content from pages...")
+                    progress_text.text("55% Complete")
+                    main_progress.progress(55)
+                    
+                    with step_details.container():
+                        st.write("**Current Step:** Downloading and processing page content")
+                        st.write("**What's happening:** Extracting text and key information")
+                        st.write("**Steps remaining:** 3 steps left")
+                    
+                    extraction_result = profiler.extract_content(mapping_result["pages"])
+                    
+                    if not extraction_result["success"]:
+                        st.error(f"❌ Content extraction failed: {extraction_result['error']}")
+                        return
+                    
+                    # Step 5: AI Analysis
+                    current_task.text("🤖 Running AI analysis with Google Gemini...")
+                    progress_text.text("75% Complete")
+                    main_progress.progress(75)
+                    
+                    pages_analyzed = len(extraction_result.get('pages', []))
+                    
+                    with step_details.container():
+                        st.write(f"**Current Step:** AI analyzing {pages_analyzed} pages of content")
+                        st.write("**What's happening:** Gemini generating summaries and insights")
+                        st.write("**Steps remaining:** 2 steps left")
+                    
+                    summary_result = profiler.summarize_content(extraction_result["pages"])
+                    
+                    if not summary_result["success"]:
+                        st.error(f"❌ AI analysis failed: {summary_result['error']}")
+                        return
+                    
+                    # Step 6: Compiling results
+                    current_task.text("📊 Compiling comprehensive report...")
+                    progress_text.text("90% Complete")
+                    main_progress.progress(90)
+                    
+                    with step_details.container():
+                        st.write("**Current Step:** Organizing results into final report")
+                        st.write("**What's happening:** Formatting analysis and summaries")
+                        st.write("**Steps remaining:** 1 step left")
+                    
+                    # Combine results
+                    full_report = {
+                        'success': True,
+                        'website_url': url_input.strip(),
+                        'main_title': mapping_result.get('main_page_title', 'Unknown'),
+                        'pages_discovered': len(mapping_result['pages']),
+                        'pages_analyzed': summary_result['total_pages_analyzed'],
+                        'overall_analysis': summary_result['overall_analysis'],
+                        'page_summaries': summary_result['page_summaries'],
+                        'important_pages': mapping_result['pages']
+                    }
+                    
+                    time.sleep(0.5)
+                    
+                    # Step 7: Complete
+                    current_task.text("✅ Analysis complete!")
+                    progress_text.text("100% Complete")
+                    main_progress.progress(100)
+                    
+                    end_time = time.time()
+                    analysis_time = round(end_time - start_time, 1)
+                    
+                    with step_details.container():
+                        st.success(f"**✅ Analysis Complete!** Finished in {analysis_time} seconds")
+                        st.write(f"**Final Results:** Analyzed {pages_analyzed} pages with AI insights")
+                        st.write("**Status:** Ready to view comprehensive report below")
+                    
+                    time.sleep(2)
                     progress_container.empty()
                     
                 except Exception as e:
