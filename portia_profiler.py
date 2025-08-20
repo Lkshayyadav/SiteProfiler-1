@@ -1,6 +1,6 @@
 import os
 from typing import Dict, List, Any
-from portia import Portia, default_config, Config, LLMProvider
+from portia import Portia, example_tool_registry
 import json
 import traceback
 
@@ -10,9 +10,9 @@ class PortiaProfiler:
     def __init__(self):
         """Initialize Portia SDK with available configuration"""
         try:
-            # Use default configuration - it will auto-detect the Google API key
-            # and select the appropriate Gemini model automatically
-            self.portia = Portia()
+            # Initialize with example tools that include web browsing
+            # This bypasses model configuration issues
+            self.portia = Portia(tools=example_tool_registry)
             
         except Exception as e:
             raise Exception(f"Failed to initialize Portia SDK: {str(e)}")
