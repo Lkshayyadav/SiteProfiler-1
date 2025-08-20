@@ -2,12 +2,12 @@ import streamlit as st
 import os
 from urllib.parse import urlparse
 import traceback
-from portia_profiler import PortiaProfiler
+from gemini_profiler import GeminiProfiler
 from utils import validate_url, format_report
 
 def main():
     st.title("📚 Docs Site Profiler — Map + Extract + Summarize")
-    st.markdown("*Powered by Portia AI SDK*")
+    st.markdown("*Powered by Google Gemini API*")
     
     # Check for required API keys
     api_key_status = check_api_keys()
@@ -46,10 +46,10 @@ def main():
         
         # Initialize profiler
         try:
-            profiler = PortiaProfiler()
+            profiler = GeminiProfiler()
         except Exception as e:
-            st.error(f"❌ Failed to initialize Portia SDK: {str(e)}")
-            st.info("Please check your API key configuration and try again.")
+            st.error(f"❌ Failed to initialize Gemini API: {str(e)}")
+            st.info("Please check your GOOGLE_API_KEY configuration and try again.")
             return
         
         # Show processing status
@@ -66,37 +66,24 @@ def main():
                 status_text = st.empty()
                 
                 try:
-                    # Step 1: Map website
+                    # Generate full report using the simplified interface
                     status_text.text("🗺️ Mapping website structure...")
                     progress_bar.progress(20)
                     
-                    mapping_result = profiler.map_website(url_input.strip())
-                    
-                    if not mapping_result["success"]:
-                        st.error(f"❌ Website mapping failed: {mapping_result['error']}")
-                        return
-                    
-                    # Step 2: Extract content
                     status_text.text("📄 Extracting content from pages...")
                     progress_bar.progress(50)
                     
-                    extraction_result = profiler.extract_content(mapping_result["pages"])
-                    
-                    if not extraction_result["success"]:
-                        st.error(f"❌ Content extraction failed: {extraction_result['error']}")
-                        return
-                    
-                    # Step 3: Generate summaries
                     status_text.text("📝 Generating summaries...")
                     progress_bar.progress(80)
                     
-                    summary_result = profiler.summarize_content(
-                        url_input.strip(),
-                        extraction_result["content"]
-                    )
+                    # Use the simplified generate_full_report method
+                    full_report = profiler.generate_full_report(url_input.strip())
                     
-                    if not summary_result["success"]:
-                        st.error(f"❌ Summarization failed: {summary_result['error']}")
+                    if not full_report["success"]:
+                        st.error(f"❌ Analysis failed: {full_report['error']}")
+                        if 'traceback' in full_report:
+                            with st.expander("Error Details"):
+                                st.code(full_report['traceback'])
                         return
                     
                     # Complete
@@ -116,10 +103,26 @@ def main():
             
             # Display results
             with report_container:
-                display_report(summary_result["report"], url_input.strip())
+                display_report(full_report, url_input.strip())
 
 def check_api_keys():
     """Check for available API keys and determine provider"""
+    # Only check for Google API key now
+    if os.getenv("GOOGLE_API_KEY"):
+        return {
+            "has_keys": True,
+            "provider": "Google Gemini",
+            "missing_keys": []
+        }
+    
+    return {
+        "has_keys": False,
+        "provider": None,
+        "missing_keys": ["GOOGLE_API_KEY"]
+    }
+
+def old_check_api_keys():
+    """Old check for available API keys and determine provider"""
     providers = {
         "OPENAI_API_KEY": "OpenAI",
         "ANTHROPIC_API_KEY": "Anthropic",
@@ -149,22 +152,21 @@ def display_report(report, url):
     # Overview metrics
     col1, col2, col3 = st.columns(3)
     with col1:
-        st.metric("📄 Total Pages", report.get("total_pages", 0))
+        st.metric("📄 Pages Discovered", report.get("pages_discovered", 0))
     with col2:
-        st.metric("🏷️ Main Topics", report.get("main_topics_count", 0))
+        st.metric("📊 Pages Analyzed", report.get("pages_analyzed", 0))
     with col3:
-        st.metric("📊 Analysis Status", "Complete" if report.get("success") else "Partial")
+        st.metric("🎯 Analysis Status", "Complete" if report.get("success") else "Partial")
     
-    # Website overview
-    if "website_summary" in report:
-        st.markdown("#### 🌐 Website Overview")
-        st.write(report["website_summary"])
+    # Website title
+    if report.get("main_title"):
+        st.markdown(f"#### 📚 {report['main_title']}")
+        st.markdown(f"**URL:** {report.get('website_url', url)}")
     
-    # Main topics
-    if "main_topics" in report and report["main_topics"]:
-        st.markdown("#### 🏷️ Main Topics Identified")
-        for i, topic in enumerate(report["main_topics"], 1):
-            st.write(f"{i}. {topic}")
+    # Overall analysis
+    if "overall_analysis" in report and report["overall_analysis"]:
+        st.markdown("#### 🔍 Overall Analysis")
+        st.write(report["overall_analysis"])
     
     # Page summaries
     if "page_summaries" in report and report["page_summaries"]:
@@ -173,13 +175,19 @@ def display_report(report, url):
         for page in report["page_summaries"]:
             with st.expander(f"📄 {page.get('title', 'Untitled Page')}"):
                 st.markdown(f"**URL:** {page.get('url', 'N/A')}")
-                if page.get("topics"):
-                    st.markdown("**Key Topics:**")
-                    for topic in page["topics"]:
-                        st.write(f"• {topic}")
                 if page.get("summary"):
                     st.markdown("**Summary:**")
                     st.write(page["summary"])
+    
+    # Important pages discovered
+    if "important_pages" in report and report["important_pages"]:
+        st.markdown("#### 🗂️ Important Pages Discovered")
+        
+        for page in report["important_pages"]:
+            with st.expander(f"🔗 {page.get('title', 'Untitled Page')}"):
+                st.markdown(f"**URL:** {page.get('url', 'N/A')}")
+                if page.get("reason"):
+                    st.markdown(f"**Discovery Method:** {page['reason']}")
     
     # Export options
     st.markdown("---")
