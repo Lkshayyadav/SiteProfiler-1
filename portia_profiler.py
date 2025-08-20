@@ -21,18 +21,21 @@ class PortiaProfiler:
     
     def _get_available_provider(self) -> str:
         """Determine which LLM provider to use based on available API keys"""
+        # Prioritize Google (Gemini) as requested by user
+        if os.getenv("GOOGLE_API_KEY"):
+            return "google"
+        
         providers = {
-            "OPENAI_API_KEY": "openai",
             "ANTHROPIC_API_KEY": "anthropic", 
             "MISTRAL_API_KEY": "mistral",
-            "GOOGLE_API_KEY": "google"
+            "OPENAI_API_KEY": "openai"
         }
         
         for key, provider in providers.items():
             if os.getenv(key):
                 return provider
                 
-        raise Exception("No valid API key found. Please set one of: OPENAI_API_KEY, ANTHROPIC_API_KEY, MISTRAL_API_KEY, or GOOGLE_API_KEY")
+        raise Exception("No valid API key found. Please set one of: GOOGLE_API_KEY, ANTHROPIC_API_KEY, MISTRAL_API_KEY, or OPENAI_API_KEY")
     
     def map_website(self, url: str) -> Dict[str, Any]:
         """Map the website structure and discover important pages"""
