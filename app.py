@@ -2,12 +2,12 @@ import streamlit as st
 import os
 from urllib.parse import urlparse
 import traceback
-from hybrid_profiler import HybridProfiler
+from gemini_profiler import GeminiProfiler
 from utils import validate_url, format_report
 
 def main():
     st.title("📚 Docs Site Profiler — Map + Extract + Summarize")
-    st.markdown("*Powered by Portia AI + Google Gemini (Hackathon Compliant)*")
+    st.markdown("*Powered by Google Gemini API*")
     
     # Check for required API keys
     api_key_status = check_api_keys()
@@ -46,10 +46,10 @@ def main():
         
         # Initialize profiler
         try:
-            profiler = HybridProfiler()
+            profiler = GeminiProfiler()
         except Exception as e:
-            st.error(f"❌ Failed to initialize Portia AI: {str(e)}")
-            st.info("Please check your PORTIA_API_KEY configuration and try again.")
+            st.error(f"❌ Failed to initialize Gemini API: {str(e)}")
+            st.info("Please check your GOOGLE_API_KEY configuration and try again.")
             return
         
         # Show processing status
@@ -107,30 +107,18 @@ def main():
 
 def check_api_keys():
     """Check for available API keys and determine provider"""
-    # Check for required Portia API key (mandatory for hackathon)
-    has_portia = os.getenv("PORTIA_API_KEY") is not None
-    has_google = os.getenv("GOOGLE_API_KEY") is not None
-    
-    missing_keys = []
-    if not has_portia:
-        missing_keys.append("PORTIA_API_KEY")
-    if not has_google:
-        missing_keys.append("GOOGLE_API_KEY (optional)")
-    
-    if has_portia:
-        provider = "Portia AI"
-        if has_google:
-            provider += " + Google Gemini"
+    # Check for Google API key
+    if os.getenv("GOOGLE_API_KEY"):
         return {
             "has_keys": True,
-            "provider": provider,
-            "missing_keys": missing_keys
+            "provider": "Google Gemini",
+            "missing_keys": []
         }
     
     return {
         "has_keys": False,
         "provider": None,
-        "missing_keys": missing_keys
+        "missing_keys": ["GOOGLE_API_KEY"]
     }
 
 def old_check_api_keys():
