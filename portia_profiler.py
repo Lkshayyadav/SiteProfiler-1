@@ -1,6 +1,6 @@
 import os
 from typing import Dict, List, Any
-from portia import Portia
+from portia import Portia, default_config
 import json
 import traceback
 
@@ -10,14 +10,11 @@ class PortiaProfiler:
     def __init__(self):
         """Initialize Portia SDK with available configuration"""
         try:
-            # Determine LLM provider based on available API keys
-            llm_provider = self._get_available_provider()
+            # Use default configuration which auto-detects API keys
+            config = default_config()
             
-            # Initialize Portia with web browsing capabilities
-            self.portia = Portia(
-                llm_provider=llm_provider,
-                default_log_level="INFO"
-            )
+            # Initialize Portia with the configuration
+            self.portia = Portia(config=config)
             
         except Exception as e:
             raise Exception(f"Failed to initialize Portia SDK: {str(e)}")
